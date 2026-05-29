@@ -1,0 +1,40 @@
+{
+  "model": {
+    "local_path"  : "/path/to/AsymLLM/models/qwen3_8b_q40/dllama_model_qwen3_8b_q40.m",
+    "remote_path" : "/home/user/dllama/models/dllama_model_qwen3_8b_q40.m",
+    "filename"    : "dllama_model_qwen3_8b_q40.m"
+  },
+  "source": {
+    "local_path"  : "/absolute/path/to/your/dllama/folder",
+    "remote_path" : "/home/user/dllama",
+    "exclude"     : ["build", "dllama", "dllama-api", "*.o", "*.log", "models"]
+  },
+  "systems": [
+    {
+      "name"           : "root-1",
+      "ip"             : "1",
+      "port"           : 22,
+      "username"       : "",
+      "password"       : "",
+      "sudo_password"  : "",
+      "install_path"   : "/home/user/dllama",
+      "role"           : "root",
+      "dllama_port"    : 9998,
+      "nthreads"       : 4,
+      "receive_model"  : true
+    },
+    {
+      "name"           : "worker-1",
+      "ip"             : "1",
+      "port"           : 22,
+      "username"       : "",
+      "password"       : "",
+      "sudo_password"  : "",
+      "install_path"   : "/home/user/dllama",
+      "role"           : "worker",
+      "dllama_port"    : 9999,
+      "nthreads"       : 4,
+      "receive_model"  : true
+    }
+  ]
+}
