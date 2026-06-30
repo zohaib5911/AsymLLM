@@ -25,7 +25,7 @@
     },
     {
       "name"           : "worker-1",
-      "ip"             : "1",
+      "ip"             : "100.112.99.111",
       "port"           : 22,
       "username"       : "",
       "password"       : "",

@@ -245,7 +245,12 @@ LlmNet buildLlmNet(LlmHeader *h, NnUint nNodes, NnUint nBatches, const int *assi
             ? yBufferIndex
             : nodeBuilder.addBuffer("q_y", size2D(h->syncType, nBatches, h->dim));
 
-        const NnUint zBufferIndex = nodeBuilder.addBuffer("z", size2D(F_32, nBatches, h->qDim));
+        // zBuffer holds this node's own attention output only (its Q-head slice),
+        // so it is sized to qDim0 (variable per node) and addressed as a whole
+        // buffer. Sizing it to the full qDim + equal PNTR_BATCHED_SLICE only works
+        // when every node owns qDim/nNodes; with a weighted head split each node's
+        // slice differs, so we keep the buffer node-local and exactly qDim0 wide.
+        const NnUint zBufferIndex = nodeBuilder.addBuffer("z", size2D(F_32, nBatches, qDim0));
         const NnUint zqSliceBufferIndex = nodeBuilder.addBuffer("q_z_slice", size2D(h->syncType, nBatches, qDim0));
 
         const NnUint qBufferIndex = nodeBuilder.addBuffer("q", size2D(F_32, nBatches, qDim0));
@@ -410,8 +415,8 @@ LlmNet buildLlmNet(LlmHeader *h, NnUint nNodes, NnUint nBatches, const int *assi
                 NnShiftOpCodeConfig{n.positionPipeIndex});
             att.addOp(
                 OP_MULTIHEAD_ATT, "block_multihead_att", layerIndex,
-                pointerBatchedSliceConfig(SRC_BUFFER, zBufferIndex),
-                pointerBatchedSliceConfig(SRC_BUFFER, zBufferIndex),
+                pointerBatchConfig(SRC_BUFFER, zBufferIndex),
+                pointerBatchConfig(SRC_BUFFER, zBufferIndex),
                 size0(),
                 NnMultiHeadAttOpConfig{
                     multiHeadAttSlice.nHeads, multiHeadAttSlice.nHeads0,
@@ -419,7 +424,7 @@ LlmNet buildLlmNet(LlmHeader *h, NnUint nNodes, NnUint nBatches, const int *assi
                     n.positionPipeIndex, qBufferIndex, kBufferIndex, vBufferIndex, attBufferIndex});
             att.addOp(
                 OP_CAST, "block_cast_y2", layerIndex,
-                pointerBatchedSliceConfig(SRC_BUFFER, zBufferIndex),
+                pointerBatchConfig(SRC_BUFFER, zBufferIndex),
                 pointerBatchConfig(SRC_BUFFER, zqSliceBufferIndex),
                 size0(),
                 NnCastOpCodeConfig{});

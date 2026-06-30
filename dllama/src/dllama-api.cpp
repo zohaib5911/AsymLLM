@@ -633,6 +633,11 @@ static void server(AppInferenceContext *context) {
             printf("Socket error: %d %s\n", e.code, e.what());
         } catch (const NnExecutorException &e) {
             throw;
+        } catch (const std::exception &e) {
+            // A dropped/aborted client connection (e.g. browser health polls or
+            // a cancelled stream) makes the header read throw std::runtime_error.
+            // Log it and keep serving instead of terminating the whole server.
+            printf("Request error (connection dropped?): %s\n", e.what());
         }
     }
 }
